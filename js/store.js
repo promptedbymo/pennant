@@ -2,7 +2,7 @@
 import { assets } from './render.js';
 import { uid, FONTS } from './state.js';
 const db = new Promise((ok, no) => {
-  const r = indexedDB.open('sariya-canvas', 1);
+  const r = indexedDB.open('sariya-canvas', 1); // storage key from the first version: renaming it would hide designs people already saved
   r.onupgradeneeded = () => { for (const s of ['designs', 'assets', 'fonts']) r.result.createObjectStore(s, { keyPath: 'id' }); r.result.createObjectStore('kv'); };
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });

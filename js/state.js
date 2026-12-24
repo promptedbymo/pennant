@@ -82,7 +82,7 @@ export function cleanEl(e) {
 export const cleanFill = v => v && typeof v === 'object' ? { from: String(v.from), to: String(v.to), angle: +v.angle || 0 } : String(v ?? '#FFFFFF');
 export function cleanDoc(d) {
   const n = v => Math.round(Math.min(8000, Math.max(40, +v || 1080)));
-  if (!d || !Array.isArray(d.pages) || !d.pages.length) throw new Error('This file is not a Sariya Canvas design.');
+  if (!d || !Array.isArray(d.pages) || !d.pages.length) throw new Error('This file is not a Canvas design file.');
   return { v: 1, title: String(d.title || 'Untitled design').slice(0, 120), w: n(d.w), h: n(d.h),
     pages: d.pages.map(p => newPage({ bg: cleanFill(p.bg), els: (Array.isArray(p.els) ? p.els : []).map(cleanEl).filter(Boolean) })) };
 }

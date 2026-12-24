@@ -22,11 +22,11 @@ let saveT, saved; const flush = async () => {
 on('save', () => { if (saved) saved.textContent = 'Saving'; clearTimeout(saveT); saveT = setTimeout(flush, 500); });
 addEventListener('visibilitychange', () => { if (document.hidden && saveT) flush(); }); addEventListener('pagehide', () => { if (saveT) flush(); });
 async function create(doc) { const id = uid(); await put('designs', { id, title: doc.title, updated: Date.now(), doc, thumb: pageCanvas(doc, doc.pages[0], 420 / Math.max(doc.w, doc.h)).toDataURL('image/png') }); location.hash = '#/d/' + id; }
-const openFile = guard(async () => { const [f] = await pick('.sariya,application/json'); if (f) await create(await X.openProject(f)); });
+const openFile = guard(async () => { const [f] = await pick('.canvas,.sariya,application/json'); if (f) await create(await X.openProject(f)); });
 
 // ---------- home ----------
 async function home() {
-  if (S.doc) { E.endText(); if (saveT) await flush(); } S.doc = null; document.title = 'Sariya Canvas';
+  if (S.doc) { E.endText(); if (saveT) await flush(); } S.doc = null; document.title = 'Canvas';
   const mine = (await all('designs')).sort((a, b) => b.updated - a.updated);
   const w = h('input', { type: 'number', value: 1200, min: 40, max: 8000, 'aria-label': 'Width in pixels' }), H = h('input', { type: 'number', value: 800, min: 40, max: 8000, 'aria-label': 'Height in pixels' });
   const custom = h('form.custom', { onsubmit: guard(async e => { e.preventDefault(); await create(cleanDoc(newDoc('Untitled design', +w.value, +H.value))); }) }, w, 'x', H, 'px', h('button.btn', 'Create'));
@@ -36,7 +36,7 @@ async function home() {
   const card = d => h('div.mine', h('a.pic', { href: '#/d/' + d.id, 'aria-label': 'Open ' + d.title }, h('img', { src: d.thumb, alt: '' })), h('div.meta', h('div', h('b', d.title), h('small', new Date(d.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }))),
     ib('copy', 'Duplicate ' + d.title, guard(async () => { await put('designs', { ...d, id: uid(), title: d.title + ' copy', updated: Date.now(), doc: { ...d.doc, title: d.title + ' copy' } }); home(); })), ib('trash', 'Delete ' + d.title, guard(async () => { if (await confirmBox('Delete this design?', `"${d.title}" will be removed from this computer. This cannot be undone.`, 'Delete design')) { await del('designs', d.id); home(); } }))));
   root.className = 'home'; root.replaceChildren(
-    h('header.masthead', h('div.word', mark(), h('span', 'Sariya Canvas')), h('button.btn.ghost', { onclick: openFile }, 'Open a design file')),
+    h('header.masthead', h('div.word', mark(), h('span', 'Canvas')), h('button.btn.ghost', { onclick: openFile }, 'Open a design file')),
     h('main', h('section.start', h('div.pitch', h('h1', 'What are you making?'), h('p', 'Pick a size to start from a blank page, or a template below.'), custom), sizeGrid(guard((a, b, n) => create(newDoc(n, a, b))))),
       mine.length ? h('section', h('h2', 'Your designs'), h('div.gallery', mine.map(card))) : '', h('section', h('div.row.between', h('h2', 'Templates'), tabs), grid)));
 }
@@ -46,8 +46,8 @@ let ui = {}, tray = null, tab = 'style';
 async function editor(id) {
   if (S.doc && saveT) await flush();
   const rec = await get('designs', id); if (!rec) { toast('That design is not on this computer.'); location.hash = '#/'; return; }
-  await hydrate([...docAssets(rec.doc), ...S.brand.logos]); openDoc(rec.doc, id); document.title = rec.title + ' - Sariya Canvas'; tray = null; tab = 'style';
-  const title = h('input.title', { value: rec.doc.title, 'aria-label': 'Design name', onchange: e => { S.doc.title = e.target.value.trim() || 'Untitled design'; e.target.value = S.doc.title; document.title = S.doc.title + ' - Sariya Canvas'; commit(true); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+  await hydrate([...docAssets(rec.doc), ...S.brand.logos]); openDoc(rec.doc, id); document.title = rec.title + ' - Canvas'; tray = null; tab = 'style';
+  const title = h('input.title', { value: rec.doc.title, 'aria-label': 'Design name', onchange: e => { S.doc.title = e.target.value.trim() || 'Untitled design'; e.target.value = S.doc.title; document.title = S.doc.title + ' - Canvas'; commit(true); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
   saved = h('span.saved', { role: 'status' }, 'Saved on this computer');
   ui = { undo: ib('undo', 'Undo (Ctrl+Z)', undo), redo: ib('redo', 'Redo (Ctrl+Y)', redo), title, pages: h('div.pagelist'), panel: h('div.panelbody'), tabs: h('div.tabs', { role: 'tablist' }), stage: h('div.stage'), dock: h('nav.dock', { 'aria-label': 'Add to design' }), tray: h('div.tray', { hidden: true }), zoom: h('button.zoomval', { title: 'Fit page (Ctrl+0)', onclick: E.fit }) };
   root.className = 'editor'; root.replaceChildren(
@@ -182,11 +182,11 @@ function resizeBox() {
 function exportBox() {
   E.endText(); const D = S.doc, o = { type: 'png', scale: 1, q: 92, clear: false, pages: 'all' }, body = h('div'), max = X.maxScale(D);
   const seg = (k, list) => h('div.seg', list.map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(o[k] === v), onclick: () => { o[k] = v; draw(); } }, n)));
-  const draw = () => { const s = o.scale; body.replaceChildren(seg('type', [['png', 'PNG'], ['jpg', 'JPG'], ['pdf', 'PDF'], ['sariya', 'Design file']]), h('p.hint', { png: 'Sharp edges, and can have a clear background.', jpg: 'Smaller files, good for photos.', pdf: 'One file with every page, ready to print or send. Text is saved as part of the picture.', sariya: 'An editable backup you can open again in Sariya Canvas.' }[o.type]),
-    ...(o.type === 'sariya' ? [] : [field('Size', seg('scale', [.5, 1, 2, 3].filter(v => v <= max || v === .5).map(v => [v, v + 'x']))), h('p.hint', `${Math.round(D.w * s)} x ${Math.round(D.h * s)} pixels per page`), D.pages.length > 1 ? field('Pages', seg('pages', [['all', `All ${D.pages.length}`], ['one', `Page ${S.page + 1}`]])) : '', o.type === 'png' ? h('label.check', h('input', { type: 'checkbox', checked: o.clear, onchange: e => o.clear = e.target.checked }), 'Clear background') : slider('Quality', o.q, 40, 100, v => o.q = v, () => {}, '%')]), h('div.row.end', go)); };
+  const draw = () => { const s = o.scale; body.replaceChildren(seg('type', [['png', 'PNG'], ['jpg', 'JPG'], ['pdf', 'PDF'], ['canvas', 'Design file']]), h('p.hint', { png: 'Sharp edges, and can have a clear background.', jpg: 'Smaller files, good for photos.', pdf: 'One file with every page, ready to print or send. Text is saved as part of the picture.', canvas: 'An editable backup you can open again in Canvas.' }[o.type]),
+    ...(o.type === 'canvas' ? [] : [field('Size', seg('scale', [.5, 1, 2, 3].filter(v => v <= max || v === .5).map(v => [v, v + 'x']))), h('p.hint', `${Math.round(D.w * s)} x ${Math.round(D.h * s)} pixels per page`), D.pages.length > 1 ? field('Pages', seg('pages', [['all', `All ${D.pages.length}`], ['one', `Page ${S.page + 1}`]])) : '', o.type === 'png' ? h('label.check', h('input', { type: 'checkbox', checked: o.clear, onchange: e => o.clear = e.target.checked }), 'Clear background') : slider('Quality', o.q, 40, 100, v => o.q = v, () => {}, '%')]), h('div.row.end', go)); };
   const go = h('button.btn.primary', { onclick: guard(async () => {
     go.disabled = true; go.textContent = 'Preparing'; try { const ps = o.pages === 'one' ? [page()] : D.pages, name = D.title, q = o.q / 100; let blob, ext = o.type;
-      if (o.type === 'sariya') blob = X.projectFile(D); else if (o.type === 'pdf') blob = await X.pdf(D, ps, o.scale, q); else { const one = p => o.type === 'png' ? X.png(D, p, o.scale, o.clear) : X.jpg(D, p, o.scale, q); if (ps.length === 1) blob = await one(ps[0]); else { const f = []; for (const [i, p] of ps.entries()) f.push([`page-${String(i + 1).padStart(2, '0')}.${o.type}`, await one(p)]); blob = await X.zip(f); ext = 'zip'; } }
+      if (o.type === 'canvas') blob = X.projectFile(D); else if (o.type === 'pdf') blob = await X.pdf(D, ps, o.scale, q); else { const one = p => o.type === 'png' ? X.png(D, p, o.scale, o.clear) : X.jpg(D, p, o.scale, q); if (ps.length === 1) blob = await one(ps[0]); else { const f = []; for (const [i, p] of ps.entries()) f.push([`page-${String(i + 1).padStart(2, '0')}.${o.type}`, await one(p)]); blob = await X.zip(f); ext = 'zip'; } }
       X.download(blob, `${name}.${ext}`); toast(`${name}.${ext} exported.`); d.close(); } finally { go.disabled = false; go.textContent = 'Export'; } }) }, 'Export');
   draw(); const d = dialog('Export', body);
 }

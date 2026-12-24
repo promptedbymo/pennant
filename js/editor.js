@@ -130,7 +130,7 @@ let wt; function wheel(e) {
 let box = null;
 export function editText(el, all = false) {
   if (el.locked) return; endText(); S.editing = el.id;
-  box = h('textarea.textbox', { value: el.text, spellcheck: true, 'aria-label': 'Edit text', oninput: () => { el.text = box.value; fitText(el); placeEditor(); }, onblur: () => endText(), onkeydown: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); endText(); cv.focus(); } } });
+  box = h('textarea.textbox', { value: el.text, spellcheck: true, 'aria-label': 'Edit text', oninput: () => { el.text = box.value; fitText(el); placeEditor(); emit('save'); }, onblur: () => endText(), onkeydown: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); endText(); cv.focus(); } } });
   stage.append(box); placeEditor(); box.focus(); if (all) box.select(); redraw();
 }
 function placeEditor() { const e = box && els().find(x => x.id === S.editing); if (!e) return; const z = S.view.z, [x, y] = scr([e.x, e.y]); Object.assign(box.style, { left: x + 'px', top: y + 'px', width: e.w * z + 2 + 'px', height: e.h * z + e.size * z * .3 + 'px', font: fontOf(e, e.size * z), lineHeight: e.lh, letterSpacing: e.ls * e.size * z / 1000 + 'px', textAlign: e.align, color: e.color, direction: isRTL(e.text) ? 'rtl' : 'ltr', textTransform: e.upper ? 'uppercase' : 'none', transform: `rotate(${e.rot}deg)`, transformOrigin: `${e.w * z / 2}px ${e.h * z / 2}px` }); }
@@ -172,9 +172,9 @@ addEventListener('keydown', e => {
   if (done) e.preventDefault();
 });
 addEventListener('keyup', e => { if (e.key === ' ') space = false; }); addEventListener('blur', () => space = false);
-const copy = cut => e => { if (busy() || typing(e.target) || !selected().length) return; e.preventDefault(); const L = selected(); e.clipboardData.setData('application/x-sariya', JSON.stringify(L)); e.clipboardData.setData('text/plain', L.filter(x => x.type === 'text').map(x => x.text).join('\n')); if (cut) remove(); };
+const copy = cut => e => { if (busy() || typing(e.target) || !selected().length) return; e.preventDefault(); const L = selected(); e.clipboardData.setData('application/x-canvas-items', JSON.stringify(L)); e.clipboardData.setData('text/plain', L.filter(x => x.type === 'text').map(x => x.text).join('\n')); if (cut) remove(); };
 addEventListener('copy', copy(false)); addEventListener('cut', copy(true));
 addEventListener('paste', guard(async e => {
-  if (busy() || typing(e.target)) return; const d = e.clipboardData, own = d.getData('application/x-sariya'), files = [...d.files].filter(f => f.type.startsWith('image/')), t = d.getData('text/plain').trim();
+  if (busy() || typing(e.target)) return; const d = e.clipboardData, own = d.getData('application/x-canvas-items'), files = [...d.files].filter(f => f.type.startsWith('image/')), t = d.getData('text/plain').trim();
   if (own) { e.preventDefault(); const L = JSON.parse(own).map(cleanEl).filter(Boolean); await hydrate(L.map(x => x.asset)); insertCopies(L, S.doc.w * .02); } else if (files.length) { e.preventDefault(); await addFiles(files); } else if (t) { e.preventDefault(); add(fitText(make.text({ text: t.slice(0, 5000), w: S.doc.w * .6, size: S.doc.w * .04, font: S.brand.body })), mid()); }
 }));

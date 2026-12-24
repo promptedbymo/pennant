@@ -1,4 +1,4 @@
-// Original starter designs. All wording, names and layouts here were written for Sariya Canvas.
+// Original starter designs. All wording, names and layouts here were written for Canvas.
 import { make, newPage } from './state.js';
 import { fitText, SHAPES } from './render.js';
 const T = (text, x, y, w, size, font, color, o = {}) => fitText(make.text({ name: text.split('\n')[0].slice(0, 24), text, x, y, w, size, font, color, ...o }));

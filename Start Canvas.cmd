@@ -1,5 +1,5 @@
 @echo off
-title Sariya Canvas
+title Canvas
 cd /d "%~dp0"
 start "" http://localhost:4710
 py -3 serve.py 4710

@@ -1,4 +1,4 @@
-"""Serves Sariya Canvas on this computer only (127.0.0.1). Standard library, no installs."""
+"""Serves Canvas on this computer only (127.0.0.1). Standard library, no installs."""
 import functools, http.server, os, sys
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 4710
@@ -17,7 +17,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), functools.partial(Handler, directory=ROOT))
-    print(f'Sariya Canvas is running at http://localhost:{PORT}  (Ctrl+C to stop)', flush=True)
+    print(f'Canvas is running at http://localhost:{PORT}  (Ctrl+C to stop)', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

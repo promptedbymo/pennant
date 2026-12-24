@@ -44,9 +44,9 @@ export async function zip(files) {
   return new Blob([...out, ...dir, E], { type: 'application/zip' });
 }
 
-export const projectFile = doc => new Blob([JSON.stringify({ app: 'sariya-canvas', doc, assets: Object.fromEntries([...new Set(docAssets(doc))].filter(i => assets.has(i)).map(i => [i, assets.get(i).data])) })], { type: 'application/json' });
+export const projectFile = doc => new Blob([JSON.stringify({ app: 'canvas', doc, assets: Object.fromEntries([...new Set(docAssets(doc))].filter(i => assets.has(i)).map(i => [i, assets.get(i).data])) })], { type: 'application/json' });
 export async function openProject(file) {
-  let j; try { j = JSON.parse(await file.text()); } catch { throw new Error('This file is not a Sariya Canvas design.'); }
+  let j; try { j = JSON.parse(await file.text()); } catch { throw new Error('This file is not a Canvas design file.'); }
   const doc = cleanDoc(j.doc), map = {};
   for (const [id, data] of Object.entries(j.assets || {})) if (/^data:image\/(png|jpeg|webp);base64,/.test(data)) map[id] = (await addAsset(data, 'Imported image')).id;
   doc.pages.forEach(p => p.els.forEach(e => { if (e.type === 'image') e.asset = map[e.asset] || null; }));
