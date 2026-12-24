@@ -1,4 +1,4 @@
-# Canvas
+# Pennant
 
 A design editor that runs in the browser: templates, text, shapes, images, layers, brand kit, background remover, multi-page designs, and PNG, JPG and PDF export. No build step and no dependencies.
 
